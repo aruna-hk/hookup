@@ -1,0 +1,2 @@
+*.tar
+./backend/node_modules/*

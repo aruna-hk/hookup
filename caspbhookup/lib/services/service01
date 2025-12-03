@@ -1,0 +1,165 @@
+import 'package:flutter/material.dart';
+import '../widgets/love_button.dart';
+import 'login_page.dart';
+import 'signup_page.dart';
+
+class StartPage extends StatelessWidget {
+  const StartPage({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.black,
+      body: Stack(
+        children: [
+          // Centered animated logo and tagline
+          Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16.0),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: const [
+                  AnimatedLogoText(),
+                  SizedBox(height: 16),
+                  Text(
+                    "Find Love, Know people & experience life",
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w400,
+                      color: Colors.white,
+                      letterSpacing: 1,
+                      shadows: [
+                        Shadow(
+                          blurRadius: 4,
+                          color: Colors.black26,
+                          offset: Offset(1, 2),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          // Buttons at the bottom
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 48.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  LoveButton(
+                    text: "Sign Up",
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (ctx) => SignupPage(parentContext: context),
+                        ),
+                      );
+                    },
+                  ),
+                  LoveButton(
+                    text: "Login",
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (ctx) => LoginPage(parentContext: context),
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class AnimatedLogoText extends StatefulWidget {
+  const AnimatedLogoText({Key? key}) : super(key: key);
+
+  @override
+  State<AnimatedLogoText> createState() => _AnimatedLogoTextState();
+}
+
+class _AnimatedLogoTextState extends State<AnimatedLogoText> with SingleTickerProviderStateMixin {
+  static const String title = "caspbhookup";
+  late AnimationController _controller;
+  late Animation<int> _charCount;
+  static const Duration _duration = Duration(seconds: 2);
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(duration: _duration, vsync: this);
+    _charCount = StepTween(begin: 0, end: title.length).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
+    );
+    _controller.addStatusListener((status) {
+      if (status == AnimationStatus.completed) {
+        // Increase pause after typing
+        Future.delayed(const Duration(seconds: 2), () {
+          if (mounted) {
+            _controller.reverse();
+          }
+        });
+      } else if (status == AnimationStatus.dismissed) {
+        // Optional: adjust pause after erasing (default 0.5s)
+        Future.delayed(const Duration(seconds: 1), () {
+          if (mounted) {
+            _controller.forward();
+          }
+        });
+      }
+    });
+    _controller.forward();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  TextStyle get _textStyle => const TextStyle(
+    fontFamily: "Pacifico",
+    fontSize: 36,
+    fontWeight: FontWeight.bold,
+    color: Color(0xFFF6F6F6),
+    letterSpacing: 1,
+    shadows: [
+      Shadow(
+        blurRadius: 8,
+        color: Colors.white24,
+        offset: Offset(2, 4),
+      ),
+    ],
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: AnimatedBuilder(
+        animation: _charCount,
+        builder: (context, child) {
+          return Text(
+            title.substring(0, _charCount.value),
+            style: _textStyle,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            softWrap: false,
+          );
+        },
+      ),
+    );
+  }
+}
